@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 林肉魚の感情回顧</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 0 40px;
+      background-color: #2B2B2B;
+      font-family: 'Noto Sans TC', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      overflow-x: hidden;
+    }
+
+    /* 簡報單頁外框：固定 1280x720 比例，由 JS 自動等比例縮放適應手機螢幕 */
+    .slide-wrapper {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      transform-origin: top center;
+      flex-shrink: 0;
+    }
+
+    .slide-container {
+      width: 1280px;
+      height: 720px;
+      background-color: #FAF6EE;
+      border: 6px solid #1a1a1a;
+      box-shadow: 10px 10px 0px #1a1a1a;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* PRIDE 主視覺彩色拼貼方塊邊框 */
+    .pride-border-top,
+    .pride-border-bottom {
+      height: 64px;
+      width: 100%;
+      display: flex;
+      border-bottom: 4px solid #1a1a1a;
+      flex-shrink: 0;
+    }
+    .pride-border-bottom {
+      border-bottom: none;
+      border-top: 4px solid #1a1a1a;
+      margin-top: auto;
+    }
+    .pride-tile {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      border-right: 4px solid #1a1a1a;
+    }
+    .pride-tile:last-child { border-right: none; }
+
+    /* 彩虹立體大字 */
+    .rainbow-title {
+      font-size: 86px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      margin: 0;
+      line-height: 1.1;
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      text-shadow: 5px 5px 0px #1a1a1a;
+      -webkit-text-stroke: 3px #1a1a1a;
+    }
+
+    .pop-card {
+      background: #FFFFFF;
+      border: 4px solid #1a1a1a;
+      box-shadow: 6px 6px 0px #1a1a1a;
+      border-radius: 24px;
+    }
+
+    .pop-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border: 3px solid #1a1a1a;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 20px;
+      box-shadow: 3px 3px 0px #1a1a1a;
+    }
+
+    .tag-chip {
+      display: inline-block;
+      background: #FAF6EE;
+      border: 3px solid #1a1a1a;
+      border-radius: 16px;
+      padding: 8px 18px;
+      font-size: 22px;
+      font-weight: 800;
+      box-shadow: 3px 3px 0px #1a1a1a;
+    }
+
+    .page-num {
+      position: absolute;
+      bottom: 16px;
+      right: 24px;
+      background: #1a1a1a;
+      color: #FFD43B;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 16px;
+      z-index: 10;
+    }
+
+    /* 時間線專用樣式 */
+    .timeline-grid {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 40px 24px;
+      gap: 8px;
+    }
+    .tl-header {
+      display: grid;
+      grid-template-columns: 150px 1fr 1fr 1fr;
+      gap: 0;
+      font-size: 26px;
+      font-weight: 900;
+      text-align: center;
+      border-bottom: 4px solid #1a1a1a;
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+    }
+    .tl-row {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      align-items: center;
+      height: 54px;
+      border-bottom: 2px dashed #1a1a1a28;
+      position: relative;
+    }
+    .tl-name {
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tl-dot-label {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2.5px solid #1a1a1a;
+      flex-shrink: 0;
+    }
+    .tl-track {
+      position: relative;
+      height: 100%;
+      background-image: linear-gradient(to right, #1a1a1a22 2px, transparent 2px);
+      background-size: 33.333% 100%;
+    }
+    .tl-bar {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 14px;
+      border-radius: 999px;
+      border: 2.5px solid #1a1a1a;
+    }
+    .tl-avatar {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 4px solid #1a1a1a;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 2px 2px 0 #1a1a1a;
+      z-index: 3;
+      overflow: hidden;
+    }
+    .tl-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 可點擊上傳照片的大圓框 */
+    .avatar-upload-trigger {
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease;
+    }
+    .avatar-upload-trigger:hover {
+      transform: scale(1.03);
+    }
+    .avatar-upload-trigger img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .upload-hint {
+      margin: 18px 0 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: #1a1a1a;
+      background: #FFD43B;
+      border: 3px solid #1a1a1a;
+      border-radius: 999px;
+      padding: 6px 18px;
+      box-shadow: 3px 3px 0 #1a1a1a;
+      cursor: pointer;
+    }
+    @media print {
+      .upload-hint { display: none !important; }
+    }
+
+    /* 列印 / 另存 PDF 專用樣式 */
+    @media print {
+      body {
+        background: #FFFFFF;
+        padding: 0;
+        gap: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .slide-wrapper {
+        transform: none !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide-wrapper:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .slide-container {
+        box-shadow: none;
+        border-width: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="slidesRoot"></div>
+  <input type="file" id="photoFileInput" accept="image/*" style="display:none;" />
+
+  <script>
+    // 10 位男嘉賓完整資料（含 PRIDE 主視覺專屬代表色與貼圖）
+    const MEN = [
+      {
+        id: 'c1', no: '01', name: '晛哥',
+        status: '前男友 (2024/4/11 - 2025/12/11 共 609 天)',
+        basic: '169cm ｜ 獅子座',
+        traits: ['反駁型人格', '打麻將', '熱舞社 Bboy'],
+        color: '#FF6B6B', bg: '#FFE3E3', emoji: '🀄', subEmoji: '🕺',
+        quote: '609 天的愛恨糾葛，麻將桌與舞池的共同回憶'
+      },
+      {
+        id: 'c2', no: '02', name: '學弟',
+        status: '關係：撕破臉',
+        basic: '173cm ｜ 雙子座 ｜ 小兩屆 ｜ 胖',
+        traits: ['熱舞社 hiphop 但跳很爛', '檔車 (CBR150)'],
+        color: '#FFA94D', bg: '#FFF4E6', emoji: '🏍️', subEmoji: '💥',
+        quote: '騎著 CBR150 駛離林肉魚的人生賽道'
+      },
+      {
+        id: 'c3', no: '03', name: '台積電男',
+        status: 'situationship',
+        basic: '24歲 ｜ 180cm ｜ 雙子座 ｜ 清大碩士',
+        traits: ['跳 hiphop 很強', '只是去台積電面試過', '潮牌男'],
+        color: '#4DABF7', bg: '#E7F5FF', emoji: '🧢', subEmoji: '🔥',
+        quote: '跨度長達半年以上的模糊界線，差點就能買股票（？）'
+      },
+      {
+        id: 'c4', no: '04', name: '嘻研男',
+        status: '朋友但他很喜歡我',
+        basic: '25歲 ｜ 173cm ｜ 處女座 ｜ 中央大學 ｜ 目前留英',
+        traits: ['非常好聊', '寫歌給我', '騎偉士牌'],
+        color: '#9775FA', bg: '#F3F0FF', emoji: '🛵', subEmoji: '🎵',
+        quote: '遠在英國的浪漫饒舌歌手，用寫歌傳達心意'
+      },
+      {
+        id: 'c5', no: '05', name: '髒辮男',
+        status: '聊天但他很暈',
+        basic: '忘記幾歲 ｜ 170cm? ｜ 獅子座 ｜ 夜間部',
+        traits: ['看起來超兇但很害羞很呆', '一直瘋狂報備'],
+        color: '#FFD43B', bg: '#FFF9DB', emoji: '⛓️', subEmoji: '🙈',
+        quote: '極致反差萌代表，超兇外表下的純情報備王'
+      },
+      {
+        id: 'c6', no: '06', name: '柴犬男',
+        status: '差點在一起',
+        basic: '25歲 ｜ 173cm ｜ 天蠍座',
+        traits: ['阿兵哥', '生日破壞者', '養柴犬'],
+        color: '#69DB7C', bg: '#EBFBEE', emoji: '🐕', subEmoji: '🪖',
+        quote: '差一點就晉升正宮，可惜成為傳說中的生日破壞者'
+      },
+      {
+        id: 'c7', no: '07', name: '放貸男',
+        status: '追求者',
+        basic: '25歲 ｜ 165cm? ｜ 雙子座 ｜ 台中人',
+        traits: ['高利貸', '送 JellyCat 跟花'],
+        color: '#FF8787', bg: '#FFF5F5', emoji: '🧸', subEmoji: '💐',
+        quote: '物質攻勢滿分，用可愛玩偶與鮮花展開追求'
+      },
+      {
+        id: 'c8', no: '08', name: '學長',
+        status: '林肉魚爆暈三個月',
+        basic: '25歲 ｜ 170cm ｜ 摩羯座 ｜ 台大碩',
+        traits: ['熱舞社 locking', '很好聊', '鼓勵型', 'NVIDIA 研發替代役'],
+        color: '#38D9A9', bg: '#E6FCF5', emoji: '💻', subEmoji: '✨',
+        quote: '溫柔鼓勵系學長，讓林肉魚 2026 上半年最爆暈的男人'
+      },
+      {
+        id: 'c9', no: '09', name: '文山哥哥',
+        status: '一夜情對象',
+        basic: '27歲 ｜ 185cm ｜ 雙子座',
+        traits: ['做電商的', '有車還有紅牌'],
+        color: '#748FFC', bg: '#EDF2FF', emoji: '🏎️', subEmoji: '🌙',
+        quote: '185cm 高挑紅牌男，短暫卻俐落的夏日插曲'
+      },
+      {
+        id: 'c10', no: '10', name: '胡胖胖',
+        status: '最終勝利者（2026/8/8 在一起）',
+        basic: '20歲 ｜ 172cm ｜ 雙子座 ｜ 胖胖',
+        traits: ['也是饒舌仔', '沒有寫歌給我', '怪人'],
+        color: '#F783AC', bg: '#FFF0F6', emoji: '🏆', subEmoji: '💖',
+        quote: '沒有寫歌卻成功奪冠，2026 年 8 月 8 日正式登基！'
+      }
+    ];
+
+    const PRIDE_TILES = [
+      { bg: '#F783AC', icon: '🌈' },
+      { bg: '#A9E34B', icon: '💥' },
+      { bg: '#B197FC', icon: '🦄' },
+      { bg: '#FFD43B', icon: '🌸' },
+      { bg: '#FFA94D', icon: '💛' },
+      { bg: '#74C0FC', icon: '🪩' },
+      { bg: '#F783AC', icon: '☮️' },
+      { bg: '#FFA94D', icon: '🦋' },
+      { bg: '#A9E34B', icon: '🌈' },
+      { bg: '#FFD43B', icon: '🦄' },
+      { bg: '#F783AC', icon: '💖' }
+    ];
+
+    function renderPrideBorder(isBottom = false) {
+      const tiles = isBottom ? [...PRIDE_TILES].reverse() : PRIDE_TILES;
+      return `
+        <div class="${isBottom ? 'pride-border-bottom' : 'pride-border-top'}">
+          ${tiles.map(t => `<div class="pride-tile" style="background:${t.bg};">${t.icon}</div>`).join('')}
+        </div>
+      `;
+    }
+
+    // 1. 封面頁
+    function createCoverSlide() {
+      const titleChars = [
+        { ch: '2', c: '#F783AC' }, { ch: '0', c: '#FFA94D' },
+        { ch: '2', c: '#FFD43B' }, { ch: '6', c: '#69DB7C' },
+        { ch: ' ', c: 'transparent' },
+        { ch: '林', c: '#4DABF7' }, { ch: '肉', c: '#B197FC' },
+        { ch: '魚', c: '#F783AC' }, { ch: 'の', c: '#FFA94D' },
+        { ch: '感', c: '#FFD43B' }, { ch: '情', c: '#69DB7C' },
+        { ch: '回', c: '#4DABF7' }, { ch: '顧', c: '#B197FC' }
+      ];
+      return `
+        <div class="slide-wrapper">
+          <div class="slide-container">
+            ${renderPrideBorder(false)}
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 60px; text-align:center; position:relative;">
+              <div class="pop-badge" style="background:#FFD43B; margin-bottom:24px; font-size:24px;">
+                ✨ 2026 ANNUAL LOVE REVIEW ✨
+              </div>
+              <h1 class="rainbow-title">
+                ${titleChars.map(x => `<span style="color:${x.c};">${x.ch}</span>`).join('')}
+              </h1>
+              <p style="font-size:30px; font-weight:900; color:#1a1a1a; margin:28px 0 0; background:#FFFFFF; border:4px solid #1a1a1a; padding:12px 36px; border-radius:20px; box-shadow:6px 6px 0 #1a1a1a;">
+                10 位男嘉賓登場 ｜ 完整平行時間線回顧
+              </p>
+              <div style="position:absolute; left:60px; bottom:32px; font-size:52px; transform:rotate(-12deg);">🦋</div>
+              <div style="position:absolute; right:60px; top:36px; font-size:52px; transform:rotate(14deg);">🪩</div>
+            </div>
+            ${renderPrideBorder(true)}
+            <div class="page-num">01 / 15</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. 10 位人物個人頁
+    function createPersonSlide(m, idx) {
+      const savedPhoto = getSavedPhoto(m.id);
+      const avatarContent = savedPhoto
+        ? `<img src="${savedPhoto}" alt="${m.name}" />`
+        : m.emoji;
+
+      return `
+        <div class="slide-wrapper">
+          <div class="slide-container" style="background:${m.bg};">
+            ${renderPrideBorder(false)}
+            <div style="flex:1; display:grid; grid-template-columns: 380px 1fr; gap:36px; padding:32px 52px; align-items:center; position:relative;">
+              <!-- 左側頭像與貼圖 -->
+              <div class="pop-card" style="height:460px; background:#FFFFFF; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; padding:24px;">
+                <div style="position:absolute; top:-18px; left:-18px; background:${m.color}; border:4px solid #1a1a1a; border-radius:16px; padding:6px 16px; font-size:24px; font-weight:900; box-shadow:4px 4px 0 #1a1a1a;">
+                  NO.${m.no}
+                </div>
+                <div class="avatar-upload-trigger" data-person-id="${m.id}" title="點擊從相簿選擇照片" style="width:240px; height:240px; border-radius:50%; background:${m.bg}; border:6px solid ${m.color}; outline:4px solid #1a1a1a; display:flex; align-items:center; justify-content:center; font-size:110px; box-shadow:6px 6px 0 #1a1a1a;">
+                  ${avatarContent}
+                </div>
+                <div style="position:absolute; bottom:24px; right:24px; font-size:52px; transform:rotate(12deg); pointer-events:none;">
+                  ${m.subEmoji}
+                </div>
+                <button type="button" class="upload-hint" data-person-id="${m.id}">
+                  📸 ${savedPhoto ? '點此更換照片' : '點此放上照片'}
+                </button>
+              </div>
+
+              <!-- 右側文字資訊 -->
+              <div style="display:flex; flex-direction:column; gap:18px;">
+                <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+                  <h2 style="font-size:74px; font-weight:900; margin:0; line-height:1.05; color:#1a1a1a; text-shadow:4px 4px 0 ${m.color};">
+                    ${m.name}
+                  </h2>
+                </div>
+
+                <div>
+                  <span class="pop-badge" style="background:${m.color}; font-size:24px; padding:8px 22px;">
+                    ${m.status}
+                  </span>
+                </div>
+
+                <div class="pop-card" style="padding:18px 24px; font-size:26px; font-weight:800; color:#1a1a1a;">
+                  📌 基本資料：${m.basic}
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                  ${m.traits.map(t => `<span class="tag-chip"># ${t}</span>`).join('')}
+                </div>
+
+                <div style="margin-top:8px; font-size:22px; font-weight:800; color:#333; background:#FFFFFFCC; border-left:8px solid ${m.color}; padding:12px 20px; border-radius:0 16px 16px 0;">
+                  「${m.quote}」
+                </div>
+              </div>
+            </div>
+            ${renderPrideBorder(true)}
+            <div class="page-num">${String(idx + 2).padStart(2, '0')} / 15</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 3. 平行時間線 4 頁 (1-3 | 4-6 | 7-9 | 10-12)
+    // 位置單位：0% ~ 100% 代表該季 3 個月（每個月佔 33.333%）
+    const QUARTERS = [
+      {
+        title: '平行時間線：Q1（1月 － 3月）',
+        months: ['1月', '2月', '3月'],
+        items: {
+          c1: { bars: [[0, 78]], dots: [0, 33, 66] },            // 晛哥：1-3月初
+          c2: { bars: [[0, 30]], dots: [0, 28] },                // 學弟：1月-1月底
+          c3: { bars: [[28, 78]], dots: [28, 66] },              // 台積電男：1月底-3月初
+          c4: { bars: [[60, 78]], dots: [60, 76] },              // 嘻研男：2底-3月初
+          c5: { bars: [], dots: [83] },                          // 髒辮男：僅3月中（無連線）
+          c6: { bars: [[92, 100]], dots: [94] }                  // 柴犬男：3月底開始
+        }
+      },
+      {
+        title: '平行時間線：Q2（4月 － 6月）',
+        months: ['4月', '5月', '6月'],
+        items: {
+          c1: { bars: [[6, 100]], dots: [8, 50, 92] },           // 晛哥：4月初-7月初
+          c3: { bars: [], dots: [16, 50, 83] },                  // 台積電男：4月, 5月, 6月（不連續僅頭貼）
+          c6: { bars: [[0, 42]], dots: [12, 42] },               // 柴犬男：延續至5月初
+          c7: { bars: [], dots: [50] },                          // 放貸男：僅5月中（無連線）
+          c8: { bars: [[60, 100]], dots: [62, 92] }              // 學長：5月底-7月初
+        }
+      },
+      {
+        title: '平行時間線：Q3（7月 － 9月）',
+        months: ['7月', '8月', '9月'],
+        items: {
+          c1: { bars: [[0, 12]], dots: [8] },                    // 晛哥：至7月初
+          c3: { bars: [], dots: [16, 50, 83] },                  // 台積電男：7月, 8月, 9月（不連續僅頭貼）
+          c8: { bars: [[0, 12]], dots: [8] },                    // 學長：至7月初
+          c9: { bars: [], dots: [18] },                          // 文山哥哥：僅7月中（無連線）
+          c10: { bars: [[28, 100]], dots: [28, 60, 92] }         // 胡胖胖：7月底開始延續
+        }
+      },
+      {
+        title: '平行時間線：Q4（10月 － 12月）',
+        months: ['10月', '11月', '12月'],
+        items: {
+          c10: { bars: [[0, 96]], dots: [16, 50, 86] }           // 胡胖胖：延續至12月底
+        }
+      }
+    ];
+
+    function createTimelineSlide(q, qIdx) {
+      // 只顯示該頁（當季）有出現的人物（有線條或頭貼）
+      const activeMen = MEN.filter(m => {
+        const entry = q.items[m.id];
+        return entry && ((entry.bars && entry.bars.length > 0) || (entry.dots && entry.dots.length > 0));
+      });
+
+      const rowsHtml = activeMen.map(m => {
+        const entry = q.items[m.id];
+        const savedPhoto = getSavedPhoto(m.id);
+        const dotInner = savedPhoto
+          ? `<img src="${savedPhoto}" alt="${m.name}" />`
+          : m.emoji;
+        const barsHtml = entry.bars.map(([s, e]) =>
+          `<div class="tl-bar" style="left:${s}%; width:${e - s}%; background:${m.color};"></div>`
+        ).join('');
+        const dotsHtml = entry.dots.map(pos =>
+          `<div class="tl-avatar" style="left:${pos}%; border-color:${m.color};">${dotInner}</div>`
+        ).join('');
+        return `
+          <div class="tl-row">
+            <div class="tl-name">
+              <span class="tl-dot-label" style="background:${m.color};"></span>
+              <span>${m.name}</span>
+            </div>
+            <div class="tl-track">
+              ${barsHtml}
+              ${dotsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="slide-wrapper">
+          <div class="slide-container">
+            ${renderPrideBorder(false)}
+            <div style="padding:18px 40px 4px; display:flex; align-items:center; justify-content:space-between;">
+              <h2 style="font-size:38px; font-weight:900; margin:0; color:#1a1a1a;">${q.title}</h2>
+              <span class="pop-badge" style="background:#FFD43B; font-size:18px;">
+                本季出場：${activeMen.length} 人
+              </span>
+            </div>
+            <div class="timeline-grid">
+              <div class="tl-header">
+                <div style="text-align:left; font-size:20px; color:#666;">人物</div>
+                ${q.months.map(mo => `<div>${mo}</div>`).join('')}
+              </div>
+              ${rowsHtml}
+            </div>
+            ${renderPrideBorder(true)}
+            <div class="page-num">${String(12 + qIdx).padStart(2, '0')} / 15</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 照片儲存與讀取（自動同步至個人頁與 4 頁時間線）
+    const PHOTO_STORAGE_KEY = 'lin_rouyu_slides_photos_2026';
+    let slidesPhotos = {};
+    try {
+      const raw = localStorage.getItem(PHOTO_STORAGE_KEY);
+      if (raw) slidesPhotos = JSON.parse(raw);
+    } catch (e) { slidesPhotos = {}; }
+
+    function getSavedPhoto(id) {
+      return slidesPhotos[id] || '';
+    }
+
+    let currentUploadPersonId = null;
+    const photoFileInput = document.getElementById('photoFileInput');
+
+    function bindUploadEvents() {
+      document.querySelectorAll('[data-person-id]').forEach(el => {
+        el.addEventListener('click', () => {
+          currentUploadPersonId = el.getAttribute('data-person-id');
+          photoFileInput.click();
+        });
+      });
+    }
+
+    function renderAllSlides() {
+      const root = document.getElementById('slidesRoot');
+      let html = createCoverSlide();
+      MEN.forEach((m, i) => { html += createPersonSlide(m, i); });
+      QUARTERS.forEach((q, i) => { html += createTimelineSlide(q, i); });
+      root.innerHTML = html;
+      bindUploadEvents();
+      fitSlidesToScreen();
+    }
+
+    photoFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !currentUploadPersonId) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        slidesPhotos[currentUploadPersonId] = ev.target.result;
+        try {
+          localStorage.setItem(PHOTO_STORAGE_KEY, JSON.stringify(slidesPhotos));
+        } catch (err) { /* ignore storage quota */ }
+        renderAllSlides();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    // 渲染所有 15 頁簡報
+    renderAllSlides();
+
+    // 手機與小螢幕自動等比例縮放（支援 iPhone Safari / Android Chrome）
+    function fitSlidesToScreen() {
+      const isPrint = window.matchMedia && window.matchMedia('print').matches;
+      if (isPrint) return;
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const targetWidth = vw - 16; // 兩側各留 8px 邊距
+      const scale = targetWidth < 1280 ? targetWidth / 1280 : 1;
+      document.querySelectorAll('.slide-wrapper').forEach(wrap => {
+        if (scale < 1) {
+          wrap.style.transform = `scale(${scale})`;
+          const collapsed = 720 * (1 - scale);
+          wrap.style.marginBottom = `-${collapsed}px`;
+        } else {
+          wrap.style.transform = '';
+          wrap.style.marginBottom = '';
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', fitSlidesToScreen);
+    window.addEventListener('resize', fitSlidesToScreen);
+    window.addEventListener('orientationchange', () => setTimeout(fitSlidesToScreen, 150));
+    fitSlidesToScreen();
+  </script>
+</body>
+</html>
