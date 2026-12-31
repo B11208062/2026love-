@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 林肉魚の感情回顧｜直播觀眾投票</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <!-- Canvas Confetti for celebratory voting effect -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #FAF6EE;
+      color: #1a1a1a;
+      background-image: radial-gradient(#1a1a1a1c 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Retro Pop-Art Y2K Utility Classes */
+    .pop-box {
+      border: 3px solid #1a1a1a;
+      box-shadow: 4px 4px 0px #1a1a1a;
+    }
+    .pop-box-lg {
+      border: 3px solid #1a1a1a;
+      box-shadow: 6px 6px 0px #1a1a1a;
+    }
+    .pop-btn {
+      border: 3px solid #1a1a1a;
+      box-shadow: 4px 4px 0px #1a1a1a;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .pop-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px #1a1a1a;
+    }
+    .pop-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px #1a1a1a;
+    }
+    .pop-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+    .pop-btn-active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #1a1a1a;
+    }
+
+    /* Checkerboard strip accent */
+    .checker-strip {
+      height: 14px;
+      width: 100%;
+      background-image:
+        linear-gradient(45deg, #1a1a1a 25%, transparent 25%),
+        linear-gradient(-45deg, #1a1a1a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1a1a1a 75%),
+        linear-gradient(-45deg, transparent 75%, #1a1a1a 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      background-color: #FFD43B;
+      border-top: 3px solid #1a1a1a;
+      border-bottom: 3px solid #1a1a1a;
+    }
+
+    /* Smooth animated progress bars */
+    .bar-fill {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom toast animation */
+    @keyframes popIn {
+      0% { transform: translateY(20px) scale(0.92); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .toast-anim {
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Waiting room participant badge pop-in */
+    @keyframes badgePop {
+      0% { transform: scale(0.6) rotate(-4deg); opacity: 0; }
+      70% { transform: scale(1.06) rotate(1deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .badge-pop {
+      animation: badgePop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Checkerboard Accent -->
+  <div class="checker-strip"></div>
+
+  <!-- Header -->
+  <header class="w-full max-w-6xl mx-auto px-4 pt-6 pb-4">
+    <div class="pop-box-lg bg-white rounded-3xl p-5 sm:p-7 flex flex-col md:flex-row items-center justify-between gap-4 relative overflow-hidden">
+      <!-- Decorative sticker -->
+      <div class="hidden sm:flex absolute -right-3 -top-3 w-14 h-14 bg-[#F783AC] border-3 border-[#1a1a1a] rounded-full items-center justify-center text-2xl rotate-12 pointer-events-none">✨</div>
+
+      <div class="text-center md:text-left">
+        <div class="inline-flex items-center gap-2 bg-[#FFD43B] border-2 border-[#1a1a1a] rounded-full px-3 py-1 text-xs sm:text-sm font-black mb-2 shadow-[2px_2px_0_#1a1a1a]">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse border border-[#1a1a1a]"></span>
+          LIVE STREAM VOTING · 每人每獎限投 1 票
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-[#1a1a1a] leading-tight">
+          2026 林肉魚の感情回顧｜<span class="bg-[#F783AC] px-2 rounded-xl border-2 border-[#1a1a1a] inline-block mt-1 sm:mt-0">直播觀眾投票</span>
+        </h1>
+        <p class="text-sm sm:text-base font-bold text-zinc-700 mt-2">
+          10 位男嘉賓大亂鬥！每人可投「最帥獎」1 票與「最愛故事獎」1 票（投票後無法更改）🔥
+        </p>
+      </div>
+
+      <!-- Remaining Votes Quick Summary -->
+      <div class="flex flex-row md:flex-col gap-2 shrink-0 z-10">
+        <!-- Nickname Display & Edit Button -->
+        <div id="nicknameBadge" class="pop-box rounded-2xl px-3.5 py-2 bg-[#69DB7C] text-xs sm:text-sm font-black flex items-center justify-between gap-2 hidden">
+          <span class="truncate max-w-[140px]">Hi, <span id="currentNicknameText"></span></span>
+          <button id="changeNicknameBtn" type="button" class="bg-white border-2 border-[#1a1a1a] rounded-lg px-2 py-0.5 text-[11px] font-black hover:bg-[#FFD43B] cursor-pointer shrink-0">
+            更換暱稱
+          </button>
+        </div>
+        <div id="pillHandsome" class="pop-box rounded-2xl px-3.5 py-2 bg-[#FAF6EE] text-xs sm:text-sm font-black flex items-center gap-2">
+          <span>👑 最帥獎：</span>
+          <span id="pillHandsomeStatus" class="text-[#1a1a1a]">未投票</span>
+        </div>
+        <div id="pillStory" class="pop-box rounded-2xl px-3.5 py-2 bg-[#FAF6EE] text-xs sm:text-sm font-black flex items-center gap-2">
+          <span>📖 故事獎：</span>
+          <span id="pillStoryStatus" class="text-[#1a1a1a]">未投票</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav id="mainNav" class="grid grid-cols-3 gap-2 sm:gap-4 mt-5">
+      <button data-tab="handsome" class="tab-btn pop-btn rounded-2xl py-3 px-2 sm:px-5 font-black text-xs sm:text-lg bg-[#FFD43B] text-[#1a1a1a] flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer">
+        <span>最帥獎 👑</span>
+      </button>
+      <button data-tab="story" class="tab-btn pop-btn rounded-2xl py-3 px-2 sm:px-5 font-black text-xs sm:text-lg bg-white text-[#1a1a1a] flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer">
+        <span>最愛故事獎 📖</span>
+      </button>
+      <button data-tab="leaderboard" class="tab-btn pop-btn rounded-2xl py-3 px-2 sm:px-5 font-black text-xs sm:text-lg bg-white text-[#1a1a1a] flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer">
+        <span>即時排行榜 🏆</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="w-full max-w-6xl mx-auto px-4 pb-12 flex-1">
+    <!-- Host Control Bar (Visible only with ?host=1) -->
+    <div id="hostControlBar" class="hidden pop-box rounded-2xl px-5 py-3.5 mb-4 bg-[#1a1a1a] text-white flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-sm sm:text-base font-black">
+        <span class="bg-[#FFD43B] text-[#1a1a1a] px-2.5 py-0.5 rounded-full text-xs">HOST MODE</span>
+        <span id="hostStatusLabel">👑 你目前是「直播主後台控制者」：目前在等待室</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
+        <button id="toggleVotingBtn" type="button" class="pop-btn rounded-xl px-3.5 py-1.5 bg-[#FFD43B] text-[#1a1a1a] text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer">
+          <span>🚀 開始投票</span>
+        </button>
+        <button id="copyViewerLinkBtn" type="button" class="pop-btn rounded-xl px-3.5 py-1.5 bg-[#69DB7C] text-[#1a1a1a] text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-link"></i>
+          <span>複製觀眾投票連結</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Waiting Room / Lobby Section (Shown when votingStarted === false) -->
+    <section id="waitingRoomSection" class="hidden pop-box-lg bg-white rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden mb-6">
+      <div class="absolute top-0 left-0 right-0 h-3 bg-[#F783AC] border-b-2 border-[#1a1a1a]"></div>
+      <div class="inline-flex items-center gap-2 bg-[#FFD43B] border-2 border-[#1a1a1a] rounded-full px-4 py-1 text-xs sm:text-sm font-black mb-4 shadow-[2px_2px_0_#1a1a1a] mt-2">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-green-500 animate-ping border border-[#1a1a1a]"></span>
+        <span>LIVE WAITING ROOM</span>
+      </div>
+      <h2 class="text-3xl sm:text-4xl font-black text-[#1a1a1a] mb-2">
+        🎮 歡迎來到直播投票等待室！
+      </h2>
+      <p id="waitingPulseText" class="text-base sm:text-lg font-bold text-zinc-600 animate-pulse mb-5">
+        等待直播主開始投票中...
+      </p>
+
+      <div class="inline-flex items-center gap-2 bg-[#4DABF7] border-2 border-[#1a1a1a] rounded-2xl px-5 py-2 font-black text-base sm:text-xl shadow-[3px_3px_0_#1a1a1a] mb-6">
+        <span>👥 目前已加入</span>
+        <span id="participantCount" class="bg-white border-2 border-[#1a1a1a] rounded-xl px-3 py-0.5 text-[#1a1a1a]">0</span>
+        <span>位觀眾</span>
+      </div>
+
+      <!-- Real-Time Participant Wall -->
+      <div class="pop-box rounded-2xl bg-[#FAF6EE] p-5 sm:p-6 min-h-[160px] flex flex-wrap items-center justify-center gap-3 content-center" id="participantWall">
+        <p class="text-sm font-bold text-zinc-500">正在等待第一位觀眾入場...</p>
+      </div>
+
+      <!-- Prominent Host Start Button inside Lobby -->
+      <div id="hostLobbyActions" class="hidden mt-7 flex flex-col items-center gap-3">
+        <button id="lobbyStartVotingBtn" type="button" class="pop-btn rounded-2xl px-8 py-4 bg-[#FFD43B] text-[#1a1a1a] font-black text-xl sm:text-2xl cursor-pointer">
+          🚀 開始投票
+        </button>
+        <p class="text-xs font-bold text-zinc-500">點擊後，所有在等待室的觀眾畫面會立即同步切換至投票區！</p>
+      </div>
+    </section>
+
+    <!-- Category Status Banner -->
+    <div id="categoryBanner" class="pop-box rounded-2xl px-5 py-3.5 mb-6 bg-[#4DABF7] flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-base sm:text-xl font-black text-[#1a1a1a]">
+        <span id="bannerEmoji">👑</span>
+        <span id="bannerText">你還可以投 1 票</span>
+      </div>
+      <div class="text-xs sm:text-sm font-black bg-white border-2 border-[#1a1a1a] rounded-full px-3.5 py-1 shadow-[2px_2px_0_#1a1a1a]" id="totalVotesBadge">
+        本區總票數：0 票
+      </div>
+    </div>
+
+    <!-- Voting Cards Grid (Tab 1 & Tab 2) -->
+    <section id="votingSection" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"></section>
+
+    <!-- Leaderboard Section (Tab 3) -->
+    <section id="leaderboardSection" class="hidden flex flex-col gap-6"></section>
+  </main>
+
+  <!-- Footer with small protected reset button for host -->
+  <footer class="mt-auto">
+    <div class="checker-strip"></div>
+    <div class="bg-white py-5 px-4">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p class="text-xs sm:text-sm font-bold text-zinc-700 text-center sm:text-left">
+          2026 林肉魚の感情回顧｜點擊頭貼圓框可上傳真實照片（自動壓縮並同步給所有觀眾）
+        </p>
+        <button id="resetBtn" class="hidden pop-btn rounded-xl px-3.5 py-1.5 bg-[#FAF6EE] hover:bg-[#FF8787] text-xs font-black text-[#1a1a1a] flex items-center gap-1.5 cursor-pointer shrink-0">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span>重置所有票數與動態</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Custom Toast Container (No alert()) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Welcome Nickname Modal (Mandatory before voting) -->
+  <div id="nicknameModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="pop-box-lg bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-3 bg-[#FFD43B] border-b-2 border-[#1a1a1a]"></div>
+      <div class="text-5xl mt-2 mb-3">🎤✨</div>
+      <h2 class="text-2xl sm:text-3xl font-black text-[#1a1a1a] mb-2">歡迎參加直播投票！</h2>
+      <p class="text-sm font-bold text-zinc-600 mb-5">
+        請先輸入你的暱稱，投票後將即時顯示在「即時投票動態」中！
+      </p>
+      <form id="nicknameForm" class="flex flex-col gap-3">
+        <input
+          type="text"
+          id="nicknameInput"
+          maxlength="20"
+          placeholder="例如：小明、台北林肉魚粉..."
+          autocomplete="off"
+          class="pop-box w-full rounded-2xl px-4 py-3 text-base font-black text-center bg-[#FAF6EE] focus:outline-none focus:bg-white"
+        />
+        <p id="nicknameError" class="text-xs font-black text-red-600 hidden">⚠️ 請輸入暱稱（不可空白）</p>
+        <button
+          type="submit"
+          class="pop-btn w-full rounded-2xl py-3 px-5 bg-[#FFD43B] text-[#1a1a1a] font-black text-lg cursor-pointer mt-1"
+        >
+          進入投票 ✨
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal (No confirm()) -->
+  <div id="resetModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="pop-box-lg bg-white rounded-3xl max-w-sm w-full p-6 text-center">
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 class="text-xl font-black mb-2">確定要重置所有票數與動態嗎？</h3>
+      <p class="text-sm font-bold text-zinc-600 mb-5">
+        此操作僅供直播主開播前測試使用，將清空「最帥獎」與「最愛故事獎」的所有票數、即時投票動態，並重置本機的投票鎖定狀態。
+      </p>
+      <div class="flex gap-3 justify-center">
+        <button id="cancelResetBtn" class="pop-btn rounded-2xl px-5 py-2.5 bg-[#FAF6EE] font-black cursor-pointer">取消</button>
+        <button id="confirmResetBtn" class="pop-btn rounded-2xl px-5 py-2.5 bg-[#FF6B6B] text-white font-black cursor-pointer">確定重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for photo upload -->
+  <input type="file" id="avatarUploadInput" accept="image/*" class="hidden" />
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      updateDoc,
+      increment,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==========================
+    // 1. Contestants Data (Exact Details & Real Uploaded Photos)
+    // ==========================
+    const CONTESTANTS = [
+      {
+        id: "c1",
+        no: "#01",
+        name: "晛哥",
+        relation: "前男友 (2024/4/11-2025/12/11 共609天)",
+        basic: "169cm · 獅子座",
+        tags: ["反駁型人格", "打麻將", "熱舞社 Bboy"],
+        color: "#FF6B6B",
+        icon: "🀄",
+        hair: "#343a40",
+        accessory: "cap",
+        bgAccent: "#FFE3E3"
+      },
+      {
+        id: "c2",
+        no: "#02",
+        name: "學弟",
+        relation: "撕破臉",
+        basic: "173cm · 雙子座 · 小兩屆 · 胖",
+        tags: ["熱舞社hiphop但跳很爛", "檔車(CBR150)"],
+        color: "#FFA94D",
+        icon: "🏍️",
+        hair: "#8D5524",
+        accessory: "glasses",
+        bgAccent: "#FFF4E6"
+      },
+      {
+        id: "c3",
+        no: "#03",
+        name: "台積電男",
+        relation: "situationship",
+        basic: "24歲 · 180cm · 雙子座 · 清大碩士",
+        tags: ["跳hiphop很強", "只是去台積電面試過", "潮牌男"],
+        color: "#4DABF7",
+        icon: "🧢",
+        hair: "#1a1a1a",
+        accessory: "cap",
+        bgAccent: "#E7F5FF"
+      },
+      {
+        id: "c4",
+        no: "#04",
+        name: "嘻研男",
+        relation: "朋友但他很喜歡我",
+        basic: "25歲 · 173cm · 處女座 · 中央大學 · 目前留英",
+        tags: ["非常好聊", "寫歌給我", "騎偉士牌"],
+        color: "#9775FA",
+        icon: "🛵",
+        hair: "#2b2d42",
+        accessory: "beanie",
+        bgAccent: "#F3F0FF"
+      },
+      {
+        id: "c5",
+        no: "#05",
+        name: "髒辮男",
+        relation: "聊天但他很暈",
+        basic: "170cm? · 獅子座 · 夜間部",
+        tags: ["看起來超兇但很害羞很呆", "一直瘋狂報備"],
+        color: "#FFD43B",
+        icon: "⛓️",
+        hair: "#1a1a1a",
+        accessory: "chain",
+        bgAccent: "#FFF9DB"
+      },
+      {
+        id: "c6",
+        no: "#06",
+        name: "柴犬男",
+        relation: "差點在一起",
+        basic: "25歲 · 173cm · 天蠍座",
+        tags: ["阿兵哥", "生日破壞者", "養柴犬"],
+        color: "#69DB7C",
+        icon: "🐕",
+        hair: "#343a40",
+        accessory: "shiba",
+        bgAccent: "#EBFBEE"
+      },
+      {
+        id: "c7",
+        no: "#07",
+        name: "放貸男",
+        relation: "追求者",
+        basic: "25歲 · 165cm? · 雙子座 · 台中人",
+        tags: ["高利貸", "送JellyCat跟花"],
+        color: "#FF8787",
+        icon: "🧸",
+        hair: "#2b2d42",
+        accessory: "cap",
+        bgAccent: "#FFF5F5"
+      },
+      {
+        id: "c8",
+        no: "#08",
+        name: "學長",
+        relation: "林肉魚爆暈三個月",
+        basic: "25歲 · 170cm · 摩羯座 · 台大碩",
+        tags: ["熱舞社locking", "很好聊", "鼓勵型", "NVIDIA研發替代役"],
+        color: "#38D9A9",
+        icon: "💻",
+        hair: "#1a1a1a",
+        accessory: "glasses",
+        bgAccent: "#E6FCF5"
+      },
+      {
+        id: "c9",
+        no: "#09",
+        name: "文山哥哥",
+        relation: "一夜情對象",
+        basic: "27歲 · 185cm · 雙子座",
+        tags: ["做電商的", "有車還有紅牌"],
+        color: "#748FFC",
+        icon: "🏎️",
+        hair: "#212529",
+        accessory: "hoodie",
+        bgAccent: "#EDF2FF"
+      },
+      {
+        id: "c10",
+        no: "#10",
+        name: "胡胖胖",
+        relation: "最終勝利者 (2026/8/8在一起)",
+        basic: "20歲 · 172cm · 雙子座 · 胖胖",
+        tags: ["也是饒舌仔", "沒有寫歌給你", "怪人"],
+        color: "#F783AC",
+        icon: "🏆",
+        hair: "#343a40",
+        accessory: "crown",
+        bgAccent: "#FFF0F6"
+      }
+    ];
+
+    // Generate retro pop-art illustrated SVG avatar placeholder tailored to each contestant
+    function createRetroSvgAvatar(c) {
+      let extra = "";
+      if (c.accessory === "glasses") {
+        extra = `<rect x="28" y="42" width="16" height="10" rx="3" fill="none" stroke="#1a1a1a" stroke-width="2.5"/>
+                 <rect x="52" y="42" width="16" height="10" rx="3" fill="none" stroke="#1a1a1a" stroke-width="2.5"/>
+                 <line x1="44" y1="47" x2="52" y2="47" stroke="#1a1a1a" stroke-width="2.5"/>`;
+      } else if (c.accessory === "cap") {
+        extra = `<path d="M26 36 C26 18 70 18 70 36 Z" fill="${c.color}" stroke="#1a1a1a" stroke-width="3"/>
+                 <path d="M62 34 L82 36 L68 40 Z" fill="${c.color}" stroke="#1a1a1a" stroke-width="2.5"/>`;
+      } else if (c.accessory === "beanie") {
+        extra = `<path d="M26 38 C26 16 70 16 70 38 Z" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="2.5"/>
+                 <rect x="24" y="32" width="48" height="8" rx="4" fill="#343a40" stroke="#1a1a1a" stroke-width="2"/>`;
+      } else if (c.accessory === "chain") {
+        extra = `<path d="M32 76 Q48 88 64 76" fill="none" stroke="#FFD43B" stroke-width="4" stroke-linecap="round"/>
+                 <path d="M32 76 Q48 88 64 76" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      } else if (c.accessory === "crown") {
+        extra = `<polygon points="30,30 35,16 48,25 61,16 66,30" fill="#FFD43B" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round"/>`;
+      } else if (c.accessory === "shiba") {
+        extra = `<polygon points="26,28 32,12 42,24" fill="#FFA94D" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round"/>
+                 <polygon points="70,28 64,12 54,24" fill="#FFA94D" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round"/>`;
+      } else if (c.accessory === "hoodie") {
+        extra = `<path d="M18 92 C18 66 78 66 78 92" fill="${c.color}" stroke="#1a1a1a" stroke-width="3"/>`;
+      }
+
+      return `
+        <svg viewBox="0 0 96 96" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <rect width="96" height="96" fill="${c.bgAccent}"/>
+          <circle cx="48" cy="48" r="42" fill="${c.color}" opacity="0.25"/>
+          <!-- Shoulders -->
+          <path d="M18 96 C18 72 78 72 78 96 Z" fill="${c.color}" stroke="#1a1a1a" stroke-width="3"/>
+          <!-- Head -->
+          <circle cx="48" cy="48" r="22" fill="#FFE8CC" stroke="#1a1a1a" stroke-width="3"/>
+          <!-- Hair -->
+          <path d="M26 44 C26 24 70 24 70 44 C64 34 32 34 26 44 Z" fill="${c.hair}" stroke="#1a1a1a" stroke-width="2.5"/>
+          <!-- Eyes -->
+          <circle cx="38" cy="47" r="2.8" fill="#1a1a1a"/>
+          <circle cx="58" cy="47" r="2.8" fill="#1a1a1a"/>
+          <!-- Blush -->
+          <circle cx="33" cy="54" r="3" fill="#FF8787" opacity="0.6"/>
+          <circle cx="63" cy="54" r="3" fill="#FF8787" opacity="0.6"/>
+          <!-- Smile -->
+          <path d="M41 56 Q48 62 55 56" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"/>
+          ${extra}
+          <!-- Small corner emoji badge -->
+          <circle cx="80" cy="80" r="13" fill="#FFFFFF" stroke="#1a1a1a" stroke-width="2.5"/>
+          <text x="80" y="85" text-anchor="middle" font-size="13">${c.icon}</text>
+        </svg>
+      `;
+    }
+
+    // ==========================
+    // 2. App State & Strict LocalStorage Keys
+    // ==========================
+    const STORAGE_KEY_HANDSOME = "voted_handsome_2026";
+    const STORAGE_KEY_STORY = "voted_story_2026";
+    const STORAGE_KEY_PHOTOS = "contestant_photos_2026";
+    const STORAGE_KEY_NICKNAME = "viewer_nickname_2026";
+    const STORAGE_KEY_PARTICIPANT_ID = "participant_id_2026";
+
+    const PASTEL_COLORS = ["#FF6B6B", "#FFA94D", "#FFD43B", "#69DB7C", "#4DABF7", "#9775FA", "#F783AC", "#38D9A9"];
+
+    let currentTab = "handsome"; // 'handsome' | 'story' | 'leaderboard'
+    let viewerNickname = localStorage.getItem(STORAGE_KEY_NICKNAME) || "";
+    let myParticipantId = localStorage.getItem(STORAGE_KEY_PARTICIPANT_ID) || "";
+    if (!myParticipantId) {
+      myParticipantId = "p_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now();
+      localStorage.setItem(STORAGE_KEY_PARTICIPANT_ID, myParticipantId);
+    }
+
+    let votingStarted = false;
+    let participants = {}; // { [participantId]: { nickname, color, joinedAt } }
+    let votes = {
+      handsome: {},
+      story: {}
+    };
+    let myVotes = {
+      handsome: localStorage.getItem(STORAGE_KEY_HANDSOME) || null,
+      story: localStorage.getItem(STORAGE_KEY_STORY) || null
+    };
+    let liveFeed = []; // Array of { nickname, category, categoryLabel, contestantId, contestantName, timestamp }
+    let syncedPhotos = {}; // Maps contestant id -> compressed base64 JPEG data URL
+
+    // Load cached local photos if any
+    try {
+      const savedPhotos = localStorage.getItem(STORAGE_KEY_PHOTOS);
+      if (savedPhotos) syncedPhotos = JSON.parse(savedPhotos);
+    } catch (e) {
+      syncedPhotos = {};
+    }
+
+    let activeUploadId = null;
+    // In-flight lock to prevent double submission on rapid clicks
+    let isSubmittingVote = false;
+    // Host mode detection via URL parameter (?host=1)
+    const urlParams = new URLSearchParams(window.location.search);
+    const isHost = urlParams.get("host") === "1";
+
+    // Separate reveal state synced via Firestore (controlled by host)
+    let revealedBoards = {
+      handsome: false,
+      story: false
+    };
+
+    // Initialize empty vote map
+    CONTESTANTS.forEach(c => {
+      votes.handsome[c.id] = 0;
+      votes.story[c.id] = 0;
+    });
+
+    // ==========================
+    // 3. Firebase Initialization
+    // ==========================
+    let db = null;
+    let auth = null;
+    let user = null;
+    let votesDocRef = null;
+    let photosDocRef = null;
+    const appId = typeof __app_id !== "undefined" ? __app_id : "love-review-2026";
+
+    async function initFirebase() {
+      try {
+        // 已填入你的 Firebase 設定，放到 GitHub Pages 也能全球即時同步
+        const MANUAL_FIREBASE_CONFIG = {
+          apiKey: "AIzaSyCh_dmEw-vEAkdVIvXUqdpP4QKQHhlvOBk",
+          authDomain: "planning-with-ai-d232f.firebaseapp.com",
+          projectId: "planning-with-ai-d232f",
+          storageBucket: "planning-with-ai-d232f.firebasestorage.app",
+          messagingSenderId: "75145567593",
+          appId: "1:75145567593:web:c29eecd513587b66fab1f8"
+        };
+
+        let firebaseConfig = MANUAL_FIREBASE_CONFIG;
+        if (!firebaseConfig && typeof __firebase_config !== "undefined") {
+          firebaseConfig = JSON.parse(__firebase_config);
+        }
+
+        if (!firebaseConfig) {
+          console.warn("Firebase config not found. Running in local mode.");
+          renderAll();
+          return;
+        }
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // 若使用手動填入的自訂 Firebase 專案，直接使用匿名登入，避免與預覽環境的 __initial_auth_token 衝突
+        if (MANUAL_FIREBASE_CONFIG) {
+          await signInAnonymously(auth);
+        } else if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        user = auth.currentUser;
+
+        if (!user) return;
+
+        votesDocRef = doc(db, "artifacts", appId, "public", "data", "love_votes", "2026_summary");
+        photosDocRef = doc(db, "artifacts", appId, "public", "data", "love_photos", "2026_avatars");
+
+        // Listen for real-time vote updates, live feed, room participants & votingStarted state
+        onSnapshot(
+          votesDocRef,
+          (snapshot) => {
+            if (snapshot.exists()) {
+              const data = snapshot.data();
+              if (data.handsome) {
+                CONTESTANTS.forEach(c => {
+                  votes.handsome[c.id] = Number(data.handsome[c.id] || 0);
+                });
+              }
+              if (data.story) {
+                CONTESTANTS.forEach(c => {
+                  votes.story[c.id] = Number(data.story[c.id] || 0);
+                });
+              }
+              if (Array.isArray(data.liveFeed)) {
+                liveFeed = data.liveFeed;
+              }
+              if (typeof data.votingStarted === "boolean") {
+                const wasStarted = votingStarted;
+                votingStarted = data.votingStarted;
+                if (!wasStarted && votingStarted) {
+                  triggerConfetti("#FFD43B");
+                  showToast("🚀 直播主已宣布開始投票！快去投票吧！", "#FFD43B");
+                }
+              }
+              if (data.participants && typeof data.participants === "object") {
+                participants = data.participants;
+              }
+              if (data.revealedBoards) {
+                const prevH = revealedBoards.handsome;
+                const prevS = revealedBoards.story;
+                revealedBoards.handsome = Boolean(data.revealedBoards.handsome);
+                revealedBoards.story = Boolean(data.revealedBoards.story);
+                // Celebrate for everyone when host reveals a board
+                if ((!prevH && revealedBoards.handsome) || (!prevS && revealedBoards.story)) {
+                  triggerConfetti(!prevH && revealedBoards.handsome ? "#FFD43B" : "#F783AC");
+                }
+              }
+            }
+            renderAll();
+          },
+          (error) => {
+            console.error("Firestore votes onSnapshot error:", error);
+          }
+        );
+
+        // If viewer already has a nickname cached, register them in the room right away
+        if (viewerNickname.trim()) {
+          registerParticipantInRoom(viewerNickname.trim());
+        }
+
+        // Listen for real-time shared photo updates
+        onSnapshot(
+          photosDocRef,
+          (snapshot) => {
+            if (snapshot.exists()) {
+              const data = snapshot.data();
+              syncedPhotos = { ...syncedPhotos, ...data };
+              try {
+                localStorage.setItem(STORAGE_KEY_PHOTOS, JSON.stringify(syncedPhotos));
+              } catch (e) { /* ignore quota error */ }
+              renderAll();
+            }
+          },
+          (error) => {
+            console.error("Firestore photos onSnapshot error:", error);
+          }
+        );
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        renderAll();
+      }
+    }
+
+    // ==========================
+    // 4. Strict One-Vote-Per-Person-Per-Category Logic
+    // ==========================
+    async function castVote(contestantId, category) {
+      // Prevent concurrent/double submissions
+      if (isSubmittingVote) return;
+
+      const c = CONTESTANTS.find(item => item.id === contestantId);
+      if (!c) return;
+
+      // Strictly forbid re-voting or changing vote in this category
+      if (myVotes[category]) {
+        const chosen = CONTESTANTS.find(item => item.id === myVotes[category]);
+        showToast(`你已經投給「${chosen ? chosen.name : ""}」囉！每人此獎項限投 1 票 🔒`, "#FFD43B");
+        return;
+      }
+
+      // Activate in-flight lock and immediately disable all vote buttons in the current category
+      isSubmittingVote = true;
+      document.querySelectorAll(".vote-action-btn").forEach(btn => {
+        btn.disabled = true;
+        btn.classList.remove("cursor-pointer");
+      });
+
+      // Lock vote in localStorage immediately once accepted
+      myVotes[category] = contestantId;
+      localStorage.setItem(category === "handsome" ? STORAGE_KEY_HANDSOME : STORAGE_KEY_STORY, contestantId);
+
+      const categoryLabel = category === "handsome" ? "最帥獎 👑" : "最愛故事獎 📖";
+      triggerConfetti(c.color);
+      showToast(`已成功投給「${c.name}」(${categoryLabel})！✅`, c.color);
+
+      // Persist EXACTLY ONE increment to Firestore (no optimistic local += 1; onSnapshot is the single source of truth)
+      if (db && user && votesDocRef) {
+        try {
+          const newEntry = {
+            nickname: viewerNickname.trim() || "匿名觀眾",
+            category,
+            categoryLabel: category === "handsome" ? "最帥獎" : "最愛故事獎",
+            contestantId,
+            contestantName: c.name,
+            color: c.color,
+            timestamp: Date.now()
+          };
+          const updatedFeed = [newEntry, ...liveFeed].slice(0, 30);
+
+          await setDoc(
+            votesDocRef,
+            {
+              [category]: {
+                [contestantId]: increment(1)
+              },
+              liveFeed: updatedFeed
+            },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error("Firestore vote update error:", err);
+          // Revert lock on failure so user can retry
+          myVotes[category] = null;
+          localStorage.removeItem(category === "handsome" ? STORAGE_KEY_HANDSOME : STORAGE_KEY_STORY);
+          showToast("投票同步失敗，請再試一次！", "#FF6B6B");
+        } finally {
+          isSubmittingVote = false;
+          renderAll();
+        }
+      } else {
+        // Offline / local-only fallback when Firebase is not configured
+        votes[category][contestantId] = (votes[category][contestantId] || 0) + 1;
+        liveFeed = [{
+          nickname: viewerNickname.trim() || "匿名觀眾",
+          category,
+          categoryLabel: category === "handsome" ? "最帥獎" : "最愛故事獎",
+          contestantId,
+          contestantName: c.name,
+          color: c.color,
+          timestamp: Date.now()
+        }, ...liveFeed].slice(0, 30);
+        isSubmittingVote = false;
+        renderAll();
+      }
+    }
+
+    async function toggleRevealBoard(category) {
+      if (!isHost) return;
+      const nextVal = !revealedBoards[category];
+      revealedBoards[category] = nextVal;
+      renderLeaderboards();
+
+      if (nextVal) {
+        triggerConfetti(category === "handsome" ? "#FFD43B" : "#F783AC");
+        showToast(category === "handsome" ? "👑 已同步向所有觀眾開獎：最帥獎！" : "📖 已同步向所有觀眾開獎：最愛故事獎！", category === "handsome" ? "#FFD43B" : "#F783AC");
+      }
+
+      if (db && user && votesDocRef) {
+        try {
+          await setDoc(
+            votesDocRef,
+            {
+              revealedBoards: {
+                [category]: nextVal
+              }
+            },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error("Firestore reveal toggle error:", err);
+        }
+      }
+    }
+
+    async function registerParticipantInRoom(nickname) {
+      const color = PASTEL_COLORS[Math.floor(Math.random() * PASTEL_COLORS.length)];
+      const entry = {
+        nickname,
+        color,
+        joinedAt: Date.now()
+      };
+      // Update local state immediately for snappy UI
+      participants[myParticipantId] = entry;
+      renderWaitingRoom();
+
+      if (db && user && votesDocRef) {
+        try {
+          await setDoc(
+            votesDocRef,
+            {
+              participants: {
+                [myParticipantId]: entry
+              }
+            },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error("Firestore participant register error:", err);
+        }
+      }
+    }
+
+    async function setVotingStartedState(nextStarted) {
+      if (!isHost) return;
+      votingStarted = nextStarted;
+      renderAll();
+
+      if (votingStarted) {
+        triggerConfetti("#FFD43B");
+        showToast("🚀 已開始投票！所有觀眾已進入投票畫面！", "#FFD43B");
+      } else {
+        showToast("⏸️ 已暫停投票，所有觀眾已返回等待室", "#F783AC");
+      }
+
+      if (db && user && votesDocRef) {
+        try {
+          await setDoc(
+            votesDocRef,
+            { votingStarted: nextStarted },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error("Firestore votingStarted update error:", err);
+        }
+      }
+    }
+
+    async function resetAllVotes() {
+      if (!isHost) return;
+      CONTESTANTS.forEach(c => {
+        votes.handsome[c.id] = 0;
+        votes.story[c.id] = 0;
+      });
+      liveFeed = [];
+      participants = {};
+      votingStarted = false;
+      revealedBoards.handsome = false;
+      revealedBoards.story = false;
+      myVotes.handsome = null;
+      myVotes.story = null;
+      localStorage.removeItem(STORAGE_KEY_HANDSOME);
+      localStorage.removeItem(STORAGE_KEY_STORY);
+
+      renderAll();
+      showToast("已清空所有票數、動態、等待室與開獎狀態！🔥", "#69DB7C");
+
+      if (db && user && votesDocRef) {
+        try {
+          await setDoc(votesDocRef, {
+            handsome: votes.handsome,
+            story: votes.story,
+            liveFeed: [],
+            participants: {},
+            votingStarted: false,
+            revealedBoards: { handsome: false, story: false }
+          });
+        } catch (err) {
+          console.error("Firestore reset error:", err);
+        }
+      }
+    }
+
+    // ==========================
+    // 5. Image Compression (240x240 JPEG) & Sync
+    // ==========================
+    function compressImageToBase64(file, maxSize = 240, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = maxSize;
+            canvas.height = maxSize;
+            const ctx = canvas.getContext("2d");
+
+            // Center-crop to square so avatars never look stretched
+            const side = Math.min(img.width, img.height);
+            const sx = (img.width - side) / 2;
+            const sy = (img.height - side) / 2;
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
+
+            try {
+              resolve(canvas.toDataURL("image/jpeg", quality));
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==========================
+    // 6. Visual Effects & Toast
+    // ==========================
+    function triggerConfetti(accentColor) {
+      if (typeof confetti === "function") {
+        confetti({
+          particleCount: 48,
+          spread: 68,
+          origin: { y: 0.72 },
+          colors: [accentColor, "#F783AC", "#FFD43B", "#4DABF7", "#69DB7C"]
+        });
+      }
+    }
+
+    function showToast(message, bgColor = "#FFD43B") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast-anim pop-box rounded-2xl px-4 py-3 font-black text-sm text-[#1a1a1a] max-w-xs";
+      el.style.backgroundColor = bgColor;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    // ==========================
+    // 7. Rendering Functions
+    // ==========================
+    function getTotalVotes(category) {
+      return Object.values(votes[category]).reduce((sum, n) => sum + Number(n || 0), 0);
+    }
+
+    function renderStatusPills() {
+      const nicknameBadge = document.getElementById("nicknameBadge");
+      const currentNicknameText = document.getElementById("currentNicknameText");
+      if (viewerNickname.trim()) {
+        currentNicknameText.textContent = viewerNickname.trim();
+        nicknameBadge.classList.remove("hidden");
+      } else {
+        nicknameBadge.classList.add("hidden");
+      }
+
+      const pillHandsome = document.getElementById("pillHandsome");
+      const pillHandsomeStatus = document.getElementById("pillHandsomeStatus");
+      if (myVotes.handsome) {
+        const c = CONTESTANTS.find(x => x.id === myVotes.handsome);
+        pillHandsome.style.backgroundColor = "#FFD43B";
+        pillHandsomeStatus.textContent = `已投給 ${c ? c.name : ""} ✅`;
+      } else {
+        pillHandsome.style.backgroundColor = "#FAF6EE";
+        pillHandsomeStatus.textContent = "還可以投 1 票";
+      }
+
+      const pillStory = document.getElementById("pillStory");
+      const pillStoryStatus = document.getElementById("pillStoryStatus");
+      if (myVotes.story) {
+        const c = CONTESTANTS.find(x => x.id === myVotes.story);
+        pillStory.style.backgroundColor = "#F783AC";
+        pillStoryStatus.textContent = `已投給 ${c ? c.name : ""} ✅`;
+      } else {
+        pillStory.style.backgroundColor = "#FAF6EE";
+        pillStoryStatus.textContent = "還可以投 1 票";
+      }
+    }
+
+    function renderTabs() {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const tab = btn.dataset.tab;
+        if (tab === currentTab) {
+          btn.style.backgroundColor =
+            tab === "handsome" ? "#FFD43B" : tab === "story" ? "#F783AC" : "#69DB7C";
+          btn.classList.add("pop-btn-active");
+        } else {
+          btn.style.backgroundColor = "#FFFFFF";
+          btn.classList.remove("pop-btn-active");
+        }
+      });
+
+      const banner = document.getElementById("categoryBanner");
+      const bannerEmoji = document.getElementById("bannerEmoji");
+      const bannerText = document.getElementById("bannerText");
+      const totalBadge = document.getElementById("totalVotesBadge");
+
+      if (currentTab === "handsome") {
+        banner.style.backgroundColor = "#4DABF7";
+        bannerEmoji.textContent = "👑";
+        if (myVotes.handsome) {
+          const picked = CONTESTANTS.find(x => x.id === myVotes.handsome);
+          bannerText.textContent = `你已投給 ${picked ? picked.name : ""} ✅`;
+        } else {
+          bannerText.textContent = "你還可以投 1 票｜選出你覺得最帥的他！";
+        }
+        totalBadge.textContent = `本區總票數：${getTotalVotes("handsome")} 票`;
+      } else if (currentTab === "story") {
+        banner.style.backgroundColor = "#F783AC";
+        bannerEmoji.textContent = "📖";
+        if (myVotes.story) {
+          const picked = CONTESTANTS.find(x => x.id === myVotes.story);
+          bannerText.textContent = `你已投給 ${picked ? picked.name : ""} ✅`;
+        } else {
+          bannerText.textContent = "你還可以投 1 票｜選出你最喜歡的故事！";
+        }
+        totalBadge.textContent = `本區總票數：${getTotalVotes("story")} 票`;
+      } else {
+        banner.style.backgroundColor = "#69DB7C";
+        bannerEmoji.textContent = "🏆";
+        bannerText.textContent = "雙獎項即時排行榜｜直播開票中！";
+        totalBadge.textContent = `總計票數：${getTotalVotes("handsome") + getTotalVotes("story")} 票`;
+      }
+    }
+
+    function renderVotingCards() {
+      const section = document.getElementById("votingSection");
+      const leaderboardSection = document.getElementById("leaderboardSection");
+
+      if (currentTab === "leaderboard") {
+        section.classList.add("hidden");
+        leaderboardSection.classList.remove("hidden");
+        renderLeaderboards();
+        return;
+      }
+
+      section.classList.remove("hidden");
+      leaderboardSection.classList.add("hidden");
+
+      const category = currentTab;
+      const alreadyVotedId = myVotes[category];
+      const hasVotedInCategory = Boolean(alreadyVotedId);
+
+      section.innerHTML = CONTESTANTS.map(c => {
+        const count = votes[category][c.id] || 0;
+        const isMyPick = alreadyVotedId === c.id;
+        const avatarInner = syncedPhotos[c.id]
+          ? `<img src="${syncedPhotos[c.id]}" alt="${c.name}" class="w-full h-full object-cover" />`
+          : createRetroSvgAvatar(c);
+        const tagsHtml = c.tags
+          .map(
+            t =>
+              `<span class="inline-block bg-[#FAF6EE] border-2 border-[#1a1a1a] rounded-full px-2.5 py-0.5 text-xs font-bold">${t}</span>`
+          )
+          .join("");
+
+        let btnText = "🗳️ 投他一票";
+        let btnBg = c.color;
+        let btnColor = "#1a1a1a";
+        let disabledAttr = "";
+
+        if (isMyPick) {
+          btnText = "已投票 ✅";
+          btnBg = "#1a1a1a";
+          btnColor = "#FFD43B";
+          disabledAttr = "disabled";
+        } else if (hasVotedInCategory) {
+          btnText = "已使用本獎項投票權";
+          btnBg = "#E9ECEF";
+          btnColor = "#495057";
+          disabledAttr = "disabled";
+        }
+
+        return `
+          <article class="pop-box-lg bg-white rounded-3xl p-5 flex flex-col gap-4 relative overflow-hidden">
+            <!-- Top color bar -->
+            <div class="absolute top-0 left-0 right-0 h-2.5 border-b-2 border-[#1a1a1a]" style="background-color:${c.color};"></div>
+
+            <!-- Voted Corner Ribbon Badge -->
+            ${isMyPick ? `<div class="absolute top-4 right-4 bg-[#FFD43B] border-2 border-[#1a1a1a] rounded-full px-3 py-0.5 text-xs font-black shadow-[2px_2px_0_#1a1a1a] z-10">你的選擇 ⭐</div>` : ""}
+
+            <div class="flex items-start gap-4 pt-2">
+              <!-- Clickable Avatar Frame (Upload real photo synced to everyone) -->
+              <button
+                type="button"
+                data-upload-id="${c.id}"
+                title="點擊上傳真實照片（自動同步給所有觀眾）"
+                class="upload-avatar-btn relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-3 border-[#1a1a1a] shadow-[3px_3px_0_#1a1a1a] flex items-center justify-center shrink-0 overflow-hidden cursor-pointer hover:opacity-90 transition"
+                style="background-color:${c.bgAccent};"
+              >
+                ${avatarInner}
+                <span class="absolute bottom-0 right-0 bg-[#1a1a1a]/90 text-white text-[10px] px-1.5 py-0.5 font-bold rounded-tl-lg flex items-center gap-1">
+                  <i class="fa-solid fa-camera"></i> 換照片
+                </span>
+              </button>
+
+              <!-- Info -->
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-black px-2 py-0.5 rounded-lg border-2 border-[#1a1a1a] bg-[#1a1a1a] text-white">${c.no}</span>
+                  <h2 class="text-2xl sm:text-3xl font-black text-[#1a1a1a] truncate">${c.name}</h2>
+                </div>
+
+                <div class="inline-block mt-1.5 px-2.5 py-0.5 rounded-xl border-2 border-[#1a1a1a] text-xs font-black" style="background-color:${c.color}55;">
+                  ${c.relation}
+                </div>
+
+                <p class="text-xs sm:text-sm font-bold text-zinc-700 mt-2 leading-snug">
+                  ${c.basic}
+                </p>
+              </div>
+            </div>
+
+            <!-- Tags -->
+            <div class="flex flex-wrap gap-1.5">
+              ${tagsHtml}
+            </div>
+
+            <!-- Vote Button (Strict 1 Vote per Category) -->
+            <button
+              type="button"
+              data-vote-id="${c.id}"
+              ${disabledAttr}
+              class="vote-action-btn pop-btn w-full rounded-2xl py-3 px-4 font-black text-base sm:text-lg flex items-center justify-between ${hasVotedInCategory ? "" : "cursor-pointer"} mt-auto"
+              style="background-color:${btnBg}; color:${btnColor};"
+            >
+              <span>${btnText}</span>
+              <span class="bg-white text-[#1a1a1a] border-2 border-[#1a1a1a] rounded-xl px-3 py-0.5 text-sm sm:text-base font-black shadow-[2px_2px_0_#1a1a1a]">
+                ${count} 票
+              </span>
+            </button>
+          </article>
+        `;
+      }).join("");
+
+      // Bind vote buttons
+      section.querySelectorAll(".vote-action-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          castVote(btn.dataset.voteId, currentTab);
+        });
+      });
+
+      // Bind photo upload buttons
+      section.querySelectorAll(".upload-avatar-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeUploadId = btn.dataset.uploadId;
+          document.getElementById("avatarUploadInput").click();
+        });
+      });
+    }
+
+    function renderLeaderboards() {
+      const container = document.getElementById("leaderboardSection");
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          ${buildLeaderboardCard("handsome", "最帥獎 👑 排行榜", "#FFD43B")}
+          ${buildLeaderboardCard("story", "最愛故事獎 📖 排行榜", "#F783AC")}
+        </div>
+        ${buildLiveFeedCard()}
+      `;
+
+      // Bind separate reveal/hide buttons for each award (host only)
+      container.querySelectorAll(".reveal-board-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          toggleRevealBoard(btn.dataset.category);
+        });
+      });
+    }
+
+    function buildLeaderboardCard(category, title, headerColor) {
+      const total = getTotalVotes(category);
+      const isRevealed = Boolean(revealedBoards[category]);
+
+      // Sort contestants by votes descending
+      const ranked = [...CONTESTANTS]
+        .map(c => ({
+          ...c,
+          count: Number(votes[category][c.id] || 0)
+        }))
+        .sort((a, b) => b.count - a.count);
+
+      const rowsHtml = ranked
+        .map((c, idx) => {
+          const pct = total > 0 ? Math.round((c.count / total) * 100) : 0;
+          const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+          const avatarInner = syncedPhotos[c.id]
+            ? `<img src="${syncedPhotos[c.id]}" alt="${c.name}" class="w-full h-full object-cover" />`
+            : createRetroSvgAvatar(c);
+
+          return `
+            <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#FAF6EE] border-2 border-[#1a1a1a]">
+              <div class="w-8 text-center font-black text-base shrink-0">${medal}</div>
+              <div class="w-11 h-11 rounded-xl border-2 border-[#1a1a1a] overflow-hidden shrink-0 bg-white">
+                ${avatarInner}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="font-black text-sm sm:text-base text-[#1a1a1a] truncate">${c.name}</span>
+                  <span class="font-black text-xs sm:text-sm text-[#1a1a1a] shrink-0">
+                    ${c.count} 票 <span class="text-zinc-500">(${pct}%)</span>
+                  </span>
+                </div>
+                <div class="w-full h-3.5 bg-white rounded-full border-2 border-[#1a1a1a] overflow-hidden">
+                  <div class="bar-fill h-full" style="width:${pct}%; background-color:${c.color};"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const bodyHtml = isRevealed
+        ? `<div class="p-5 flex flex-col gap-2.5">${rowsHtml}</div>`
+        : `
+          <div class="p-8 flex flex-col items-center justify-center text-center gap-3 bg-[#FAF6EE]">
+            <div class="text-5xl">${category === "handsome" ? "👑" : "📖"}</div>
+            <p class="font-black text-lg text-[#1a1a1a]">目前累積：${total} 票</p>
+            <p class="text-xs sm:text-sm font-bold text-zinc-600">
+              ${isHost ? "開獎前已隱藏排名，點擊下方按鈕即可同步向所有觀眾揭曉！" : "⏳ 等待直播主後台開獎中，敬請期待！"}
+            </p>
+            ${isHost ? `
+            <button
+              type="button"
+              data-category="${category}"
+              class="reveal-board-btn pop-btn rounded-2xl px-6 py-2.5 font-black text-base text-[#1a1a1a] cursor-pointer mt-1"
+              style="background-color:${headerColor};"
+            >
+              🎉 立即同步開獎
+            </button>` : ""}
+          </div>
+        `;
+
+      return `
+        <div class="pop-box-lg bg-white rounded-3xl overflow-hidden flex flex-col">
+          <div class="px-5 py-4 border-b-3 border-[#1a1a1a] flex flex-wrap items-center justify-between gap-2" style="background-color:${headerColor};">
+            <h3 class="text-lg sm:text-xl font-black text-[#1a1a1a]">${title}</h3>
+            <div class="flex items-center gap-2">
+              <span class="bg-white border-2 border-[#1a1a1a] rounded-full px-3 py-0.5 text-xs font-black shadow-[2px_2px_0_#1a1a1a]">
+                累積 ${total} 票
+              </span>
+              ${isHost ? `
+              <button
+                type="button"
+                data-category="${category}"
+                class="reveal-board-btn pop-btn rounded-full px-3 py-0.5 text-xs font-black bg-[#1a1a1a] text-white cursor-pointer"
+              >
+                ${isRevealed ? "隱藏結果" : "立即開獎"}
+              </button>` : ""}
+            </div>
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function buildLiveFeedCard() {
+      const itemsHtml = liveFeed.length === 0
+        ? `<p class="text-sm font-bold text-zinc-500 text-center py-4">目前還沒有投票紀錄，快來搶頭香！✨</p>`
+        : liveFeed.map(entry => {
+            const timeStr = entry.timestamp
+              ? new Date(entry.timestamp).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+              : "";
+            return `
+              <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-[#FAF6EE] border-2 border-[#1a1a1a] text-xs sm:text-sm font-bold">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full border border-[#1a1a1a] shrink-0" style="background-color:${entry.color || "#FFD43B"};"></span>
+                  <span class="truncate">
+                    <span class="font-black text-[#1a1a1a]">${escapeHtml(entry.nickname)}</span>
+                    剛剛投了
+                    <span class="px-1.5 py-0.5 rounded-md border border-[#1a1a1a] bg-white font-black">${escapeHtml(entry.categoryLabel)}</span>
+                    給
+                    <span class="font-black text-[#1a1a1a]">${escapeHtml(entry.contestantName)}</span>！
+                  </span>
+                </div>
+                <span class="text-[11px] text-zinc-500 font-bold shrink-0">${timeStr}</span>
+              </div>
+            `;
+          }).join("");
+
+      return `
+        <div class="pop-box-lg bg-white rounded-3xl overflow-hidden">
+          <div class="px-5 py-3.5 border-b-3 border-[#1a1a1a] bg-[#4DABF7] flex items-center justify-between">
+            <h3 class="text-lg sm:text-xl font-black text-[#1a1a1a]">📣 即時投票動態（Live Feed）</h3>
+            <span class="bg-white border-2 border-[#1a1a1a] rounded-full px-3 py-0.5 text-xs font-black shadow-[2px_2px_0_#1a1a1a]">
+              最新 ${liveFeed.length} 筆
+            </span>
+          </div>
+          <div class="p-4 sm:p-5 flex flex-col gap-2 max-h-72 overflow-y-auto">
+            ${itemsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWaitingRoom() {
+      const countEl = document.getElementById("participantCount");
+      const wallEl = document.getElementById("participantWall");
+      const hostLobbyActions = document.getElementById("hostLobbyActions");
+      const toggleVotingBtn = document.getElementById("toggleVotingBtn");
+      const hostStatusLabel = document.getElementById("hostStatusLabel");
+
+      const list = Object.entries(participants)
+        .map(([id, info]) => ({ id, ...info }))
+        .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+
+      countEl.textContent = String(list.length);
+
+      if (list.length === 0) {
+        wallEl.innerHTML = `<p class="text-sm font-bold text-zinc-500">正在等待第一位觀眾入場...</p>`;
+      } else {
+        wallEl.innerHTML = list
+          .map(p => {
+            const isMe = p.id === myParticipantId;
+            return `
+              <div class="badge-pop pop-box rounded-full px-4 py-2 font-black text-sm sm:text-base text-[#1a1a1a] flex items-center gap-1.5" style="background-color:${p.color || "#FFD43B"};">
+                <span>${isMe ? "⭐" : "🎉"}</span>
+                <span>${escapeHtml(p.nickname)}</span>
+                ${isMe ? `<span class="bg-white border border-[#1a1a1a] rounded-full px-1.5 py-0.2 text-[10px]">我</span>` : ""}
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      if (isHost) {
+        hostLobbyActions.classList.remove("hidden");
+        if (votingStarted) {
+          toggleVotingBtn.innerHTML = `<span>⏸️ 暫停／返回等待室</span>`;
+          toggleVotingBtn.style.backgroundColor = "#F783AC";
+          hostStatusLabel.textContent = "👑 你目前是「直播主後台控制者」：投票進行中 🔥";
+        } else {
+          toggleVotingBtn.innerHTML = `<span>🚀 開始投票</span>`;
+          toggleVotingBtn.style.backgroundColor = "#FFD43B";
+          hostStatusLabel.textContent = `👑 你目前是「直播主後台控制者」：等待室共有 ${list.length} 人`;
+        }
+      } else {
+        hostLobbyActions.classList.add("hidden");
+      }
+    }
+
+    function renderAll() {
+      renderStatusPills();
+      renderWaitingRoom();
+
+      const mainNav = document.getElementById("mainNav");
+      const waitingRoomSection = document.getElementById("waitingRoomSection");
+      const categoryBanner = document.getElementById("categoryBanner");
+      const votingSection = document.getElementById("votingSection");
+      const leaderboardSection = document.getElementById("leaderboardSection");
+
+      if (!votingStarted) {
+        // Show Waiting Room, hide voting tabs & cards
+        waitingRoomSection.classList.remove("hidden");
+        mainNav.classList.add("hidden");
+        categoryBanner.classList.add("hidden");
+        votingSection.classList.add("hidden");
+        leaderboardSection.classList.add("hidden");
+      } else {
+        // Show Voting Area & Leaderboard
+        waitingRoomSection.classList.add("hidden");
+        mainNav.classList.remove("hidden");
+        categoryBanner.classList.remove("hidden");
+        renderTabs();
+        renderVotingCards();
+      }
+    }
+
+    // ==========================
+    // 8. Global UI Listeners
+    // ==========================
+    const nicknameModal = document.getElementById("nicknameModal");
+    const nicknameForm = document.getElementById("nicknameForm");
+    const nicknameInput = document.getElementById("nicknameInput");
+    const nicknameError = document.getElementById("nicknameError");
+
+    function openNicknameModal() {
+      nicknameInput.value = viewerNickname;
+      nicknameError.classList.add("hidden");
+      nicknameModal.classList.remove("hidden");
+      nicknameModal.classList.add("flex");
+      setTimeout(() => nicknameInput.focus(), 50);
+    }
+
+    function closeNicknameModal() {
+      nicknameModal.classList.add("hidden");
+      nicknameModal.classList.remove("flex");
+    }
+
+    nicknameForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = nicknameInput.value.trim();
+      if (!val) {
+        nicknameError.classList.remove("hidden");
+        nicknameInput.focus();
+        return;
+      }
+      viewerNickname = val;
+      localStorage.setItem(STORAGE_KEY_NICKNAME, viewerNickname);
+      registerParticipantInRoom(viewerNickname);
+      closeNicknameModal();
+      renderStatusPills();
+      showToast(votingStarted ? `歡迎 ${viewerNickname}！開始投票吧 ✨` : `歡迎 ${viewerNickname}！已進入等待室 🎮`, "#69DB7C");
+    });
+
+    document.getElementById("changeNicknameBtn").addEventListener("click", () => {
+      openNicknameModal();
+    });
+
+    document.getElementById("toggleVotingBtn").addEventListener("click", () => {
+      setVotingStartedState(!votingStarted);
+    });
+
+    document.getElementById("lobbyStartVotingBtn").addEventListener("click", () => {
+      setVotingStartedState(true);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentTab = btn.dataset.tab;
+        renderAll();
+      });
+    });
+
+    // Reset modal
+    const resetModal = document.getElementById("resetModal");
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      resetModal.classList.remove("hidden");
+      resetModal.classList.add("flex");
+    });
+    document.getElementById("cancelResetBtn").addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+    });
+    document.getElementById("confirmResetBtn").addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+      resetAllVotes();
+    });
+
+    // Photo upload -> compress to 240x240 JPEG -> save to localStorage & Firestore
+    document.getElementById("avatarUploadInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !activeUploadId) return;
+
+      try {
+        const compressedDataUrl = await compressImageToBase64(file, 240, 0.72);
+        syncedPhotos[activeUploadId] = compressedDataUrl;
+
+        try {
+          localStorage.setItem(STORAGE_KEY_PHOTOS, JSON.stringify(syncedPhotos));
+        } catch (err) { /* ignore quota error */ }
+
+        renderAll();
+        showToast("照片已上傳並壓縮更新！📸", "#4DABF7");
+
+        if (db && user && photosDocRef) {
+          const payload = {};
+          payload[activeUploadId] = compressedDataUrl;
+          await setDoc(photosDocRef, payload, { merge: true });
+        }
+      } catch (err) {
+        console.error("Image upload error:", err);
+        showToast("照片讀取失敗，請換一張試試", "#FF6B6B");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    // Start
+    if (isHost) {
+      document.getElementById("hostControlBar").classList.remove("hidden");
+      document.getElementById("resetBtn").classList.remove("hidden");
+    }
+
+    document.getElementById("copyViewerLinkBtn").addEventListener("click", () => {
+      const shareUrl = window.location.origin + window.location.pathname;
+      const tempInput = document.createElement("input");
+      tempInput.value = shareUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+      showToast("已複製觀眾投票連結！快貼到聊天室分享 🔗", "#69DB7C");
+    });
+
+    renderAll();
+    if (!viewerNickname.trim()) {
+      openNicknameModal();
+    }
+    initFirebase();
+  </script>
+</body>
+</html>
