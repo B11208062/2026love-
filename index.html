@@ -653,8 +653,8 @@
           }
         );
 
-        // If viewer already has a nickname cached, register them in the room right away
-        if (viewerNickname.trim()) {
+        // If viewer already has a nickname cached, register them in the room right away (never register host)
+        if (!isHost && viewerNickname.trim()) {
           registerParticipantInRoom(viewerNickname.trim());
         }
 
@@ -793,6 +793,7 @@
     }
 
     async function registerParticipantInRoom(nickname) {
+      if (isHost) return; // 後台控制者不進入觀眾名單
       const color = PASTEL_COLORS[Math.floor(Math.random() * PASTEL_COLORS.length)];
       const entry = {
         nickname,
@@ -952,8 +953,19 @@
     function renderStatusPills() {
       const nicknameBadge = document.getElementById("nicknameBadge");
       const currentNicknameText = document.getElementById("currentNicknameText");
-      if (viewerNickname.trim()) {
+      const changeNicknameBtn = document.getElementById("changeNicknameBtn");
+
+      if (isHost) {
+        currentNicknameText.textContent = "👑 直播主後台";
+        nicknameBadge.style.backgroundColor = "#1a1a1a";
+        nicknameBadge.style.color = "#FFD43B";
+        changeNicknameBtn.classList.add("hidden");
+        nicknameBadge.classList.remove("hidden");
+      } else if (viewerNickname.trim()) {
         currentNicknameText.textContent = viewerNickname.trim();
+        nicknameBadge.style.backgroundColor = "#69DB7C";
+        nicknameBadge.style.color = "#1a1a1a";
+        changeNicknameBtn.classList.remove("hidden");
         nicknameBadge.classList.remove("hidden");
       } else {
         nicknameBadge.classList.add("hidden");
@@ -1085,11 +1097,12 @@
             ${isMyPick ? `<div class="absolute top-4 right-4 bg-[#FFD43B] border-2 border-[#1a1a1a] rounded-full px-3 py-0.5 text-xs font-black shadow-[2px_2px_0_#1a1a1a] z-10">你的選擇 ⭐</div>` : ""}
 
             <div class="flex items-start gap-4 pt-2">
-              <!-- Clickable Avatar Frame (Upload real photo synced to everyone) -->
+              <!-- Avatar Frame: Only Host (?host=1) can click to upload & sync real photos -->
+              ${isHost ? `
               <button
                 type="button"
                 data-upload-id="${c.id}"
-                title="點擊上傳真實照片（自動同步給所有觀眾）"
+                title="點擊上傳真實照片（自動壓縮並同步給所有觀眾）"
                 class="upload-avatar-btn relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-3 border-[#1a1a1a] shadow-[3px_3px_0_#1a1a1a] flex items-center justify-center shrink-0 overflow-hidden cursor-pointer hover:opacity-90 transition"
                 style="background-color:${c.bgAccent};"
               >
@@ -1098,6 +1111,14 @@
                   <i class="fa-solid fa-camera"></i> 換照片
                 </span>
               </button>
+              ` : `
+              <div
+                class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-3 border-[#1a1a1a] shadow-[3px_3px_0_#1a1a1a] flex items-center justify-center shrink-0 overflow-hidden"
+                style="background-color:${c.bgAccent};"
+              >
+                ${avatarInner}
+              </div>
+              `}
 
               <!-- Info -->
               <div class="flex-1 min-w-0">
@@ -1145,13 +1166,15 @@
         });
       });
 
-      // Bind photo upload buttons
-      section.querySelectorAll(".upload-avatar-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeUploadId = btn.dataset.uploadId;
-          document.getElementById("avatarUploadInput").click();
+      // Bind photo upload buttons (Host only)
+      if (isHost) {
+        section.querySelectorAll(".upload-avatar-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activeUploadId = btn.dataset.uploadId;
+            document.getElementById("avatarUploadInput").click();
+          });
         });
-      });
+      }
     }
 
     function renderLeaderboards() {
@@ -1451,12 +1474,13 @@
       resetAllVotes();
     });
 
-    // Photo upload -> compress to 240x240 JPEG -> save to localStorage & Firestore
+    // Photo upload -> compress to 240x240 JPEG -> save to localStorage & Firestore (Host only)
     document.getElementById("avatarUploadInput").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
-      if (!file || !activeUploadId) return;
+      if (!file || !activeUploadId || !isHost) return;
 
       try {
+        showToast("正在壓縮並同步照片...", "#FFD43B");
         const compressedDataUrl = await compressImageToBase64(file, 240, 0.72);
         syncedPhotos[activeUploadId] = compressedDataUrl;
 
@@ -1465,18 +1489,21 @@
         } catch (err) { /* ignore quota error */ }
 
         renderAll();
-        showToast("照片已上傳並壓縮更新！📸", "#4DABF7");
 
         if (db && user && photosDocRef) {
           const payload = {};
           payload[activeUploadId] = compressedDataUrl;
           await setDoc(photosDocRef, payload, { merge: true });
+          showToast("照片已同步更新給所有觀眾！📸", "#69DB7C");
+        } else {
+          showToast("照片已更新（目前為單機模式）📸", "#4DABF7");
         }
       } catch (err) {
         console.error("Image upload error:", err);
         showToast("照片讀取失敗，請換一張試試", "#FF6B6B");
       } finally {
         e.target.value = "";
+        activeUploadId = null;
       }
     });
 
@@ -1498,7 +1525,8 @@
     });
 
     renderAll();
-    if (!viewerNickname.trim()) {
+    // 只有一般觀眾才需要強制輸入暱稱，直播主後台 (?host=1) 直接進入
+    if (!isHost && !viewerNickname.trim()) {
       openNicknameModal();
     }
     initFirebase();
