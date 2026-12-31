@@ -304,6 +304,7 @@
       doc,
       setDoc,
       updateDoc,
+      deleteField,
       increment,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -795,10 +796,12 @@
     async function registerParticipantInRoom(nickname) {
       if (isHost) return; // 後台控制者不進入觀眾名單
       const color = PASTEL_COLORS[Math.floor(Math.random() * PASTEL_COLORS.length)];
+      const now = Date.now();
       const entry = {
         nickname,
         color,
-        joinedAt: Date.now()
+        joinedAt: now,
+        lastSeen: now
       };
       // Update local state immediately for snappy UI
       participants[myParticipantId] = entry;
@@ -819,6 +822,32 @@
           console.error("Firestore participant register error:", err);
         }
       }
+    }
+
+    // Remove participant from waiting room when leaving page
+    function removeParticipantFromRoom() {
+      if (isHost || !myParticipantId) return;
+      delete participants[myParticipantId];
+      if (db && user && votesDocRef) {
+        updateDoc(votesDocRef, {
+          [`participants.${myParticipantId}`]: deleteField()
+        }).catch(() => {});
+      }
+    }
+
+    // Heartbeat: keep viewer online in waiting room (every 10 seconds)
+    function startParticipantHeartbeat() {
+      if (isHost) return;
+      setInterval(() => {
+        if (!viewerNickname.trim() || !db || !user || !votesDocRef) return;
+        const now = Date.now();
+        if (participants[myParticipantId]) {
+          participants[myParticipantId].lastSeen = now;
+        }
+        updateDoc(votesDocRef, {
+          [`participants.${myParticipantId}.lastSeen`]: now
+        }).catch(() => {});
+      }, 10000);
     }
 
     async function setVotingStartedState(nextStarted) {
@@ -1336,8 +1365,17 @@
       const toggleVotingBtn = document.getElementById("toggleVotingBtn");
       const hostStatusLabel = document.getElementById("hostStatusLabel");
 
+      const now = Date.now();
+      const ACTIVE_TIMEOUT_MS = 25000; // 超過 25 秒未回傳心跳視為已離開
+
       const list = Object.entries(participants)
         .map(([id, info]) => ({ id, ...info }))
+        .filter(p => {
+          // 自己永遠顯示；其他觀眾需在 25 秒內有在線紀錄
+          if (p.id === myParticipantId) return true;
+          const last = p.lastSeen || p.joinedAt || 0;
+          return (now - last) <= ACTIVE_TIMEOUT_MS;
+        })
         .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
 
       countEl.textContent = String(list.length);
@@ -1530,6 +1568,17 @@
       openNicknameModal();
     }
     initFirebase();
+
+    // 離線自動清除機制
+    if (!isHost) {
+      window.addEventListener("beforeunload", removeParticipantFromRoom);
+      window.addEventListener("pagehide", removeParticipantFromRoom);
+      startParticipantHeartbeat();
+    }
+    // 每 5 秒刷新一次等待室名單，自動隱藏已離線的觀眾
+    setInterval(() => {
+      if (!votingStarted) renderWaitingRoom();
+    }, 5000);
   </script>
 </body>
 </html>
